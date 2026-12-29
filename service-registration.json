@@ -1,0 +1,13 @@
+{
+  "vertical": "lend8",
+  "services": [
+    {
+      "service_type": "lend8:mortgages",
+      "telemetry_property": {
+        "slug": "mortgages",
+        "name": "Lend8:Mortgages Telemetry"
+      },
+      "exposure": "internal"
+    }
+  ]
+}
