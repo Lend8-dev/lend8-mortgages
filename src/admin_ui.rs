@@ -370,7 +370,7 @@ pub async fn admin_mortgages(
         .await
         .map_err(|_| db_err())?;
     let rows = sqlx::query(
-        "SELECT id, province, municipality, amount, ltv, status, closing_date \
+        "SELECT id, province, municipality, amount, ltv, status, closing_date, brokerage \
          FROM mortgages.mortgages WHERE env_id = $1 ORDER BY updated_at DESC LIMIT 200",
     )
     .bind(env_id)
@@ -444,10 +444,34 @@ pub async fn admin_create_mortgage(
             .ok_or_else(|| (StatusCode::BAD_REQUEST, "province is required".to_string()))?,
         municipality: text_value(&body["municipality"])
             .ok_or_else(|| (StatusCode::BAD_REQUEST, "municipality is required".to_string()))?,
-        credit_score: float_value(&body["credit_score"]),
-        income_yearly: float_value(&body["income_yearly"]),
-        gds: float_value(&body["gds"]),
-        tds: float_value(&body["tds"]),
+        brokerage: text_value(&body["brokerage"]),
+        applicants: Some(crate::handlers::Applicants {
+            applicants: vec![crate::handlers::Applicant {
+                name: text_value(&body["applicant_name"]),
+                credit_score: float_value(&body["credit_score"]),
+                income_yearly: float_value(&body["income_yearly"]),
+                gds: float_value(&body["gds"]),
+                tds: float_value(&body["tds"]),
+                ..Default::default()
+            }],
+            ..Default::default()
+        }),
+        property: Some(crate::handlers::Property {
+            property_type: text_value(&body["property_type"]),
+            value: float_value(&body["property_value"]),
+            ..Default::default()
+        }),
+        financing: Some(crate::handlers::Financing {
+            requested_mortgage: Some(crate::handlers::RequestedMortgage {
+                purpose: text_value(&body["purpose"]),
+                amount: float_value(&body["amount"]),
+                ltv: float_value(&body["ltv"]),
+                ..Default::default()
+            }),
+            ..Default::default()
+        }),
+        documents: None,
+        notes: text_value(&body["notes"]),
     };
     let _ = crate::handlers::create_mortgage(State(state), headers, Json(request)).await?;
     Ok(Json(AdminUiResponse::redirect("mortgages")))

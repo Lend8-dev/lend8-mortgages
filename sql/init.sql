@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS mortgages.mortgages (
     id              UUID NOT NULL,
     env_id          UUID NOT NULL,
     broker_id       UUID NOT NULL,
+    brokerage       TEXT,
     status          TEXT NOT NULL DEFAULT 'draft'
                     CHECK (status IN ('draft','posted','active','completed','declined','expired','cancelled')),
     closing_date    TIMESTAMPTZ NOT NULL,
@@ -24,6 +25,13 @@ CREATE TABLE IF NOT EXISTS mortgages.mortgages (
     income_yearly   DOUBLE PRECISION,
     gds             DOUBLE PRECISION,
     tds             DOUBLE PRECISION,
+    applicants      JSONB NOT NULL DEFAULT '{}'::jsonb,
+    property        JSONB NOT NULL DEFAULT '{}'::jsonb,
+    financing       JSONB NOT NULL DEFAULT '{}'::jsonb,
+    documents       JSONB NOT NULL DEFAULT '[]'::jsonb,
+    notes           TEXT NOT NULL DEFAULT '',
+    offer_count     BIGINT NOT NULL DEFAULT 0,
+    match_count     BIGINT NOT NULL DEFAULT 0,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (env_id, id)

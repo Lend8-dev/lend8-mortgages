@@ -7,7 +7,7 @@
 
 use sentin8::registration::{
     AdminScope, AdminUi, AdminUiPage, ErrorCode, M2mGrant, PgRole, PolicySetDecl, Registration,
-    SqlMigration,
+    ScheduleDecl, SqlMigration,
 };
 
 const PG_ROLES: &[PgRole] = &[PgRole {
@@ -26,7 +26,8 @@ const M2M_GRANTS: &[M2mGrant] = &[
             "sentin8:bus:consume",
             "sentin8:stat:measure",
             "lend8:mortgages:admin",
-        ],
+        
+            "sentin8:post:write",],
     },
     M2mGrant {
         workload: "mortgages",
@@ -136,6 +137,14 @@ const ERROR_CODES: &[ErrorCode] = &[
     },
 ];
 
+const SCHEDULES: &[ScheduleDecl] = &[ScheduleDecl {
+    schedule_type: "lend8-mortgages-expiry",
+    cron_expression: "0 3 * * *",
+    timezone: "UTC",
+    target_config: "{\"internalPath\": \"/v1/internal\"}",
+    max_retries: 3,
+}];
+
 const SQL_1_INIT: &str = include_str!("../sql/init.sql");
 
 /// Static service identity used by registration and drift tests.
@@ -180,7 +189,7 @@ pub fn print(section: Option<String>) -> anyhow::Result<()> {
         policies: POLICIES,
         relations: &[],
         event_triggers: &[],
-        schedules: &[],
+        schedules: SCHEDULES,
         audit_findings: None,
         service_actions: None,
         m2m_grants: Some(M2M_GRANTS),
