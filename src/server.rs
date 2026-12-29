@@ -68,7 +68,7 @@ pub fn routes(router: axum::Router<AppState>) -> axum::Router<AppState> {
         .route("/v1/mortgages/{id}/status", post(handlers::transition_status))
         .route("/v1/internal/schedules/run", post(handlers::run_schedule))
         // Operator surface (SDUI, DESIGN.md §4)
-        .route("/v1/admin/ui/{page}", get(crate::admin_ui::get_admin_ui))
+        .route("/v1/admin/ui/{*page}", get(crate::admin_ui::get_admin_ui))
         .route("/v1/admin/overview", get(crate::admin_ui::admin_overview))
         .route(
             "/v1/admin/mortgages",
