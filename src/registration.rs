@@ -54,6 +54,10 @@ const M2M_GRANTS: &[M2mGrant] = &[
         workload: "lend8-mortgages-tls",
         scopes: &["sentin8:sys:instances:read"],
     },
+    M2mGrant {
+        workload: "sentin8:cron",
+        scopes: &["lend8:mortgages:mortgages:write"],
+    },
 ];
 
 const ADMIN_SCOPES: &[AdminScope] = &[
